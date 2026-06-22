@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zandy — Command Center</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+:root {
+  --bg:#080a0f; --bg2:#0d1018; --surface:#111420; --surface2:#181c2a;
+  --border:#232740; --border2:#2e3352;
+  --gold:#c8a84b; --gold-dim:#8a6f2e; --gold-glow:rgba(200,168,75,0.10);
+  --red:#c0392b; --blue:#4a80c4; --blue-dim:rgba(74,128,196,0.12);
+  --green:#3a9e6f; --green-dim:rgba(58,158,111,0.12);
+  --amber:#d4843a; --purple:#8b6fd4; --pink:#c4628a;
+  --text:#e4e2db; --text2:#7e7d8f; --text3:#454560;
+  --mono:'JetBrains Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:14px;line-height:1.6;min-height:100vh;}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+
+/* ── HERO ── */
+.hero{position:relative;padding:60px 40px 48px;overflow:hidden;border-bottom:1px solid var(--border);}
+.hero::before{content:'';position:absolute;top:-100px;left:-100px;width:480px;height:480px;background:radial-gradient(circle,rgba(200,168,75,.055) 0%,transparent 70%);pointer-events:none;}
+.hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:32px;}
+.hero-id{flex:1;}
+.hero-tag{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--gold-dim);text-transform:uppercase;margin-bottom:10px;}
+.hero-name{font-family:'Playfair Display',serif;font-size:clamp(40px,7vw,70px);font-weight:900;line-height:.95;letter-spacing:-.02em;}
+.hero-name .acc{color:var(--gold);}
+.hero-roles{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px;}
+.role-chip{font-family:var(--mono);font-size:10px;padding:3px 9px;border:1px solid var(--border2);border-radius:2px;color:var(--text2);letter-spacing:.08em;}
+.hero-clock{text-align:right;flex-shrink:0;}
+.clk-time{font-family:var(--mono);font-size:26px;font-weight:600;color:var(--text);letter-spacing:.05em;}
+.clk-date{font-family:var(--mono);font-size:11px;color:var(--text2);margin-top:2px;}
+.quote-block{position:relative;padding:22px 26px 22px 34px;border-left:2px solid var(--gold);background:var(--gold-glow);border-radius:0 6px 6px 0;max-width:800px;}
+.q-mark{position:absolute;top:8px;left:10px;font-family:'Playfair Display',serif;font-size:44px;line-height:1;color:var(--gold);opacity:.35;}
+.q-text{font-family:'Playfair Display',serif;font-size:clamp(14px,1.8vw,17px);font-style:italic;line-height:1.7;color:var(--text);position:relative;z-index:1;}
+.q-text strong{font-style:normal;color:var(--gold);font-weight:700;}
+.q-author{margin-top:10px;font-family:var(--mono);font-size:10px;color:var(--gold-dim);letter-spacing:.15em;text-transform:uppercase;}
+
+/* ── NAV ── */
+.nav{position:sticky;top:0;z-index:200;background:rgba(8,10,15,.97);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;overflow-x:auto;padding:0 20px;}
+.nav::-webkit-scrollbar{height:0;}
+.nav-btn{padding:15px 18px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--text3);cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;white-space:nowrap;transition:color .15s,border-color .15s;user-select:none;}
+.nav-btn:hover{color:var(--text2);}
+.nav-btn.active{color:var(--gold);border-bottom-color:var(--gold);}
+
+/* ── CONTENT ── */
+.content{max-width:960px;margin:0 auto;padding:40px 28px 100px;}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+
+/* ── TYPE ── */
+.eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--text3);margin-bottom:6px;}
+.sec-title{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;margin-bottom:6px;line-height:1.2;}
+.sec-desc{color:var(--text2);font-size:14px;max-width:620px;margin-bottom:28px;}
+hr.div{border:none;border-top:1px solid var(--border);margin:32px 0;}
+.principle{padding:14px 18px 14px 22px;border-left:2px solid var(--gold);background:var(--gold-glow);border-radius:0 6px 6px 0;margin-bottom:22px;font-size:13px;color:var(--text2);}
+.principle strong{color:var(--gold);}
+
+/* ── ENERGY LEGEND ── */
+.e-legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px;}
+.e-chip{display:flex;align-items:center;gap:7px;padding:5px 11px;border-radius:4px;border:1px solid var(--border);font-family:var(--mono);font-size:10px;color:var(--text2);}
+.e-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+
+/* ── DAY BUTTONS ── */
+.day-sel-label{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:.15em;text-transform:uppercase;margin-bottom:10px;}
+.day-sel{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:24px;}
+.day-btn{width:72px;height:72px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text2);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:all .15s;user-select:none;position:relative;}
+.day-btn:hover{border-color:var(--border2);color:var(--text);}
+.day-btn-num{font-family:var(--mono);font-size:18px;font-weight:600;line-height:1;}
+.day-btn-type{font-family:var(--mono);font-size:8px;letter-spacing:.04em;opacity:.7;text-align:center;line-height:1.3;}
+.day-btn-e{position:absolute;top:4px;right:6px;font-size:9px;}
+.sel-ward{background:rgba(192,57,43,.08)!important;border-color:var(--red)!important;color:var(--red)!important;}
+.sel-morning{background:var(--blue-dim)!important;border-color:var(--blue)!important;color:var(--blue)!important;}
+.sel-night{background:rgba(139,111,212,.1)!important;border-color:var(--purple)!important;color:var(--purple)!important;}
+.sel-recovery{background:rgba(212,132,58,.08)!important;border-color:var(--amber)!important;color:var(--amber)!important;}
+.sel-off{background:var(--green-dim)!important;border-color:var(--green)!important;color:var(--green)!important;}
+
+/* ── TODAY CARD ── */
+.today-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+.today-hdr{padding:16px 22px;background:var(--surface2);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.today-hdr-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.today-hdr-title{font-weight:600;font-size:15px;}
+.today-hdr-shift{font-family:var(--mono);font-size:11px;color:var(--text2);margin-left:auto;}
+.energy-bar{padding:10px 22px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:10px;}
+.e-tag{font-family:var(--mono);font-size:10px;letter-spacing:.1em;white-space:nowrap;padding-top:2px;flex-shrink:0;}
+.e-desc{font-size:12px;color:var(--text2);}
+
+/* ── SECTION DIVIDER INSIDE CARD ── */
+.card-section-label{padding:10px 22px 6px;font-family:var(--mono);font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--text3);border-top:1px solid var(--border);background:var(--bg);}
+
+/* ── SCHEDULE ROWS ── */
+.sched-row{padding:13px 22px;border-bottom:1px solid var(--border);display:grid;grid-template-columns:98px 1fr;gap:13px;align-items:start;}
+.sched-row:last-child{border-bottom:none;}
+.s-time-main{font-family:var(--mono);font-size:11px;color:var(--text);font-weight:500;}
+.s-time-dur{font-family:var(--mono);font-size:10px;color:var(--text3);margin-top:2px;}
+.tasks-col{display:flex;flex-direction:column;gap:7px;}
+
+/* ── TASK ITEMS ── */
+.task-item{display:flex;align-items:flex-start;gap:9px;padding:9px 12px;background:var(--bg2);border-radius:6px;border:1px solid var(--border);cursor:pointer;transition:border-color .15s,background .15s;user-select:none;}
+.task-item:hover{border-color:var(--border2);}
+.task-item.done{background:rgba(58,158,111,.05);border-color:rgba(58,158,111,.22);}
+.task-item.done .task-text{opacity:.42;text-decoration:line-through;text-decoration-color:var(--text3);}
+.task-chk{width:17px;height:17px;border-radius:4px;border:1.5px solid var(--border2);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.task-item.done .task-chk{background:var(--green);border-color:var(--green);}
+.chk-i{display:none;color:#fff;font-size:10px;}
+.task-item.done .chk-i{display:block;}
+.task-body{flex:1;}
+.task-text{font-size:13px;color:var(--text);line-height:1.4;}
+.task-note{font-size:11px;color:var(--text2);margin-top:3px;}
+
+/* exercise task variant */
+.task-item.ex{border-color:rgba(196,98,138,.2);}
+.task-item.ex:hover{border-color:rgba(196,98,138,.4);}
+.task-item.ex.done{background:rgba(196,98,138,.05);border-color:rgba(196,98,138,.3);}
+
+/* ── TAGS ── */
+.t-tag{font-family:var(--mono);font-size:9px;padding:1px 5px;border-radius:2px;margin-left:5px;vertical-align:middle;}
+.t-de{background:rgba(200,168,75,.12);color:var(--gold);}
+.t-en{background:var(--blue-dim);color:var(--blue);}
+.t-ct{background:var(--green-dim);color:var(--green);}
+.t-ex{background:rgba(196,98,138,.12);color:var(--pink);}
+.t-fl{background:rgba(212,132,58,.12);color:var(--amber);}
+
+/* ── REST BLOCK ── */
+.rest-blk{padding:16px 18px;background:rgba(212,132,58,.04);border:1px dashed rgba(212,132,58,.28);border-radius:8px;text-align:center;}
+.rest-icon{font-size:20px;margin-bottom:6px;display:block;}
+.rest-msg{color:var(--amber);font-size:13px;font-weight:600;}
+.rest-sub{color:var(--text2);font-size:12px;margin-top:5px;}
+
+/* ── FLOOR BANNER ── */
+.floor-banner{margin:18px 0 0;padding:13px 18px;background:rgba(196,98,138,.07);border:1px solid rgba(196,98,138,.2);border-radius:6px;display:flex;align-items:flex-start;gap:10px;}
+.floor-banner-icon{font-size:16px;flex-shrink:0;margin-top:1px;}
+.floor-banner-body{flex:1;}
+.floor-banner-title{font-weight:600;font-size:13px;color:var(--pink);margin-bottom:4px;}
+.floor-banner-desc{font-size:12px;color:var(--text2);}
+.floor-reps{display:inline-flex;gap:8px;margin-top:6px;flex-wrap:wrap;}
+.floor-rep{font-family:var(--mono);font-size:10px;padding:2px 8px;border-radius:3px;background:rgba(196,98,138,.1);color:var(--pink);border:1px solid rgba(196,98,138,.2);}
+
+/* ── ANCHOR NOTE ── */
+.anchor-note{margin-top:18px;padding:13px 18px;background:var(--gold-glow);border:1px solid rgba(200,168,75,.2);border-radius:6px;font-size:13px;color:var(--text2);display:flex;gap:9px;align-items:flex-start;}
+.anchor-note strong{color:var(--gold);}
+
+/* ── STAGES ── */
+.stage{border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:12px;}
+.stage-head{padding:14px 18px;background:var(--surface2);display:flex;align-items:center;gap:12px;cursor:pointer;user-select:none;transition:background .15s;}
+.stage-head:hover{background:var(--surface);}
+.s-num{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:.1em;min-width:58px;}
+.s-name{font-weight:600;font-size:13px;flex:1;}
+.s-badge{font-family:var(--mono);font-size:10px;padding:3px 8px;border-radius:2px;white-space:nowrap;}
+.b-gold{color:var(--gold);background:var(--gold-glow);border:1px solid rgba(200,168,75,.2);}
+.b-blue{color:var(--blue);background:var(--blue-dim);border:1px solid rgba(74,128,196,.2);}
+.b-green{color:var(--green);background:var(--green-dim);border:1px solid rgba(58,158,111,.2);}
+.b-amber{color:var(--amber);background:rgba(212,132,58,.1);border:1px solid rgba(212,132,58,.2);}
+.s-chev{color:var(--text3);font-size:11px;transition:transform .2s;margin-left:6px;}
+.stage.open .s-chev{transform:rotate(180deg);}
+.stage-body{display:none;padding:18px 20px;border-top:1px solid var(--border);background:var(--surface);}
+.stage.open .stage-body{display:block;}
+.stage-body p{color:var(--text2);font-size:13px;margin-bottom:12px;}
+.stage-body ul{list-style:none;display:flex;flex-direction:column;gap:7px;margin-bottom:12px;}
+.stage-body ul li{padding-left:14px;position:relative;color:var(--text2);font-size:13px;line-height:1.5;}
+.stage-body ul li::before{content:'–';position:absolute;left:0;color:var(--text3);}
+.stage-body ul li strong{color:var(--text);}
+.exit-check{padding:11px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;font-size:12px;color:var(--text2);margin-top:8px;}
+.exit-check strong{color:var(--green);}
+
+/* ── INFO CARD ── */
+.info-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:18px 22px;margin-bottom:12px;}
+.info-title{font-weight:600;font-size:14px;margin-bottom:10px;}
+.info-card p{color:var(--text2);font-size:13px;margin-bottom:7px;}
+.info-card p:last-child{margin-bottom:0;}
+.res-row{display:flex;gap:9px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--border);font-size:13px;color:var(--text2);}
+.res-row:first-of-type{border-top:none;}
+.res-tag{font-family:var(--mono);font-size:9px;padding:2px 6px;border-radius:2px;white-space:nowrap;margin-top:2px;flex-shrink:0;}
+.rt-gold{color:var(--gold);background:var(--gold-glow);}
+.rt-blue{color:var(--blue);background:var(--blue-dim);}
+.rt-green{color:var(--green);background:var(--green-dim);}
+.rt-red{color:var(--red);background:rgba(192,57,43,.08);}
+.rt-pink{color:var(--pink);background:rgba(196,98,138,.1);}
+
+/* ── WEEKLY LOG ── */
+.week-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:10px;}
+.week-label{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:.15em;text-transform:uppercase;margin-bottom:3px;}
+.week-range{font-size:15px;font-weight:600;}
+.reset-btn{font-family:var(--mono);font-size:10px;padding:6px 13px;background:none;border:1px solid var(--border2);color:var(--text3);border-radius:4px;cursor:pointer;transition:all .15s;letter-spacing:.08em;}
+.reset-btn:hover{border-color:var(--red);color:var(--red);}
+
+/* rings */
+.prings{display:flex;gap:12px;margin-bottom:24px;flex-wrap:wrap;}
+.ring-wrap{display:flex;flex-direction:column;align-items:center;gap:5px;}
+.ring-svg{transform:rotate(-90deg);}
+.ring-track{fill:none;stroke:var(--border);stroke-width:3;}
+.ring-fill{fill:none;stroke-width:3;stroke-linecap:round;transition:stroke-dashoffset .4s ease;}
+.ring-label{font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:.06em;text-align:center;}
+.ring-num{font-family:var(--mono);font-size:10px;font-weight:600;text-anchor:middle;dominant-baseline:middle;transform:rotate(90deg);transform-origin:center;}
+
+/* checklist */
+.cl-group{background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:12px;}
+.cl-hdr{padding:13px 18px;background:var(--surface2);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px;font-weight:600;font-size:13px;}
+.cl-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.cl-cnt{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--text3);}
+.cl-item{padding:11px 18px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:11px;cursor:pointer;transition:background .12s;user-select:none;}
+.cl-item:last-child{border-bottom:none;}
+.cl-item:hover{background:var(--bg2);}
+.cl-item.done{background:rgba(58,158,111,.03);}
+.cl-box{width:17px;height:17px;border-radius:4px;border:1.5px solid var(--border2);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.cl-item.done .cl-box{background:var(--green);border-color:var(--green);}
+.cl-chk{display:none;color:#fff;font-size:10px;}
+.cl-item.done .cl-chk{display:block;}
+.cl-item.done .cl-txt{opacity:.4;text-decoration:line-through;text-decoration-color:var(--text3);}
+.cl-txt{font-size:13px;color:var(--text);flex:1;line-height:1.4;}
+.cl-freq{font-family:var(--mono);font-size:9px;color:var(--text3);white-space:nowrap;padding-top:2px;}
+
+/* reflection */
+.ref-box{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:18px 22px;margin-top:12px;}
+.ref-title{font-weight:600;font-size:13px;margin-bottom:12px;}
+.ref-q{padding:9px 0;border-top:1px solid var(--border);font-size:13px;color:var(--text2);display:flex;gap:9px;align-items:flex-start;}
+.ref-q:first-of-type{border-top:none;}
+.q-n{font-family:var(--mono);font-size:10px;color:var(--text3);padding-top:2px;min-width:18px;}
+
+/* milestones */
+.ms-row{display:flex;gap:8px;align-items:flex-start;padding:13px 0;border-top:1px solid var(--border);}
+.ms-row:first-child{border-top:none;}
+.ms-month{font-family:var(--mono);font-size:10px;color:var(--text3);min-width:70px;padding-top:2px;letter-spacing:.05em;}
+.ms-items{flex:1;display:flex;flex-direction:column;gap:4px;}
+.ms-item{font-size:12px;color:var(--text2);display:flex;gap:7px;align-items:flex-start;}
+.ms-item::before{content:'◦';color:var(--text3);flex-shrink:0;}
+
+/* run table */
+.run-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px;}
+.run-table th{text-align:left;padding:8px 12px;font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--text3);border-bottom:1px solid var(--border);font-weight:500;}
+.run-table td{padding:10px 12px;border-bottom:1px solid var(--border);color:var(--text2);}
+.run-table tr:last-child td{border-bottom:none;}
+.run-table td:first-child{font-family:var(--mono);font-size:11px;color:var(--text);}
+
+@media(max-width:640px){
+  .hero{padding:36px 18px 32px;}
+  .hero-top{flex-direction:column;gap:14px;}
+  .hero-clock{text-align:left;}
+  .content{padding:24px 14px 80px;}
+  .sched-row{grid-template-columns:80px 1fr;gap:10px;}
+  .day-btn{width:58px;height:64px;}
+  .nav-btn{padding:13px 11px;font-size:10px;}
+  .prings{gap:10px;}
+  .sec-title{font-size:20px;}
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-top">
+    <div class="hero-id">
+      <div class="hero-tag">Command Center · 2026–2027</div>
+      <div class="hero-name">Zandy<span class="acc">.</span></div>
+      <div class="hero-roles">
+        <span class="role-chip">General Practitioner</span>
+        <span class="role-chip">Researcher</span>
+        <span class="role-chip">Entrepreneur</span>
+        <span class="role-chip">Future CT Surgeon</span>
+      </div>
+    </div>
+    <div class="hero-clock">
+      <div class="clk-time" id="clock">--:--</div>
+      <div class="clk-date" id="clockdate">--</div>
+    </div>
+  </div>
+  <div class="quote-block">
+    <div class="q-mark">"</div>
+    <div class="q-text">
+      You are a doctor who runs businesses, publishes research, and is teaching himself a foreign language — simultaneously, in a remote hospital. <strong>Do not mistake exhaustion for mediocrity.</strong> But do not mistake potential for progress either. The surgeon you want to become only exists if the person you are right now refuses to let comfort win. <strong>Germany is not waiting. 2027 is not waiting. And no one is coming to push you.</strong> Either you build the discipline now, or you spend the rest of your life explaining why you didn't.
+    </div>
+    <div class="q-author">— Written for Zandy, June 2026</div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav class="nav">
+  <button class="nav-btn active" onclick="switchTab('today',this)">TODAY</button>
+  <button class="nav-btn" onclick="switchTab('german',this)">GERMAN A1→A2</button>
+  <button class="nav-btn" onclick="switchTab('english',this)">ENGLISH / IELTS</button>
+  <button class="nav-btn" onclick="switchTab('knowledge',this)">CT KNOWLEDGE</button>
+  <button class="nav-btn" onclick="switchTab('fitness',this)">FITNESS</button>
+  <button class="nav-btn" onclick="switchTab('checklist',this)">WEEKLY LOG</button>
+</nav>
+
+<div class="content">
+
+<!-- ════ TODAY ════ -->
+<div id="tab-today" class="tab-panel active">
+  <div style="margin-bottom:24px;">
+    <div class="eyebrow">Daily Command</div>
+    <div class="sec-title">What's Today?</div>
+    <div class="sec-desc">Select your day in the 8-day rotation. Study, exercise, and rest blocks load together — fully sequenced so nothing clashes.</div>
+  </div>
+  <div class="e-legend">
+    <div class="e-chip"><div class="e-dot" style="background:var(--red)"></div>Ward — Light</div>
+    <div class="e-chip"><div class="e-dot" style="background:var(--blue)"></div>ER Morning — Medium</div>
+    <div class="e-chip"><div class="e-dot" style="background:var(--purple)"></div>Night Shift — Drain</div>
+    <div class="e-chip"><div class="e-dot" style="background:var(--amber)"></div>Post-Night — Rest</div>
+    <div class="e-chip"><div class="e-dot" style="background:var(--green)"></div>Off Day — Build</div>
+    <div class="e-chip"><div class="e-dot" style="background:var(--pink)"></div>Exercise</div>
+  </div>
+  <div class="day-sel-label">8-Day Rotation Cycle — Tap Your Day</div>
+  <div class="day-sel">
+    <button class="day-btn" id="dbtn-1" onclick="selectDay(1,this)"><span class="day-btn-num">1</span><span class="day-btn-type">WARD</span><span class="day-btn-e">🟥</span></button>
+    <button class="day-btn" id="dbtn-2" onclick="selectDay(2,this)"><span class="day-btn-num">2</span><span class="day-btn-type">WARD</span><span class="day-btn-e">🟥</span></button>
+    <button class="day-btn" id="dbtn-3" onclick="selectDay(3,this)"><span class="day-btn-num">3</span><span class="day-btn-type">ER MORN</span><span class="day-btn-e">🔵</span></button>
+    <button class="day-btn" id="dbtn-4" onclick="selectDay(4,this)"><span class="day-btn-num">4</span><span class="day-btn-type">→ NIGHT</span><span class="day-btn-e">🟣</span></button>
+    <button class="day-btn" id="dbtn-5" onclick="selectDay(5,this)"><span class="day-btn-num">5</span><span class="day-btn-type">→ NIGHT</span><span class="day-btn-e">🟣</span></button>
+    <button class="day-btn" id="dbtn-6" onclick="selectDay(6,this)"><span class="day-btn-num">6</span><span class="day-btn-type">RECOVERY</span><span class="day-btn-e">🟠</span></button>
+    <button class="day-btn" id="dbtn-7" onclick="selectDay(7,this)"><span class="day-btn-num">7</span><span class="day-btn-type">OFF</span><span class="day-btn-e">🟢</span></button>
+    <button class="day-btn" id="dbtn-8" onclick="selectDay(8,this)"><span class="day-btn-num">8</span><span class="day-btn-type">PEAK DAY</span><span class="day-btn-e">🟢</span></button>
+  </div>
+  <div id="today-panel">
+    <div style="border:1px dashed var(--border);border-radius:8px;padding:32px;text-align:center;">
+      <div style="color:var(--text3);font-family:var(--mono);font-size:12px;letter-spacing:.1em;">TAP A DAY ABOVE TO LOAD YOUR SCHEDULE</div>
+    </div>
+  </div>
+  <div class="floor-banner" style="margin-top:18px;">
+    <div class="floor-banner-icon">⚡</div>
+    <div class="floor-banner-body">
+      <div class="floor-banner-title">Daily Floor — Every Day. No Exceptions. After Maghrib. 10 min.</div>
+      <div class="floor-banner-desc">On workout days: do this BEFORE your main session as activation. On rest days: this IS your session. If sick: halve the reps, never skip entirely.</div>
+      <div class="floor-reps"><span class="floor-rep">20 Push-ups</span><span class="floor-rep">20 Sit-ups</span><span class="floor-rep">20 Triceps Dips</span></div>
+    </div>
+  </div>
+  <div class="anchor-note" style="margin-top:12px;">
+    <span style="color:var(--gold);font-size:15px;">⚡</span>
+    <div><strong>Language anchor:</strong> German morning block runs every single day — 20 minutes before every shift. Even post-night, even on your worst days. Duolingo + Anki. This is the thread that keeps the entire language track alive.</div>
+  </div>
+</div>
+
+<!-- ════ GERMAN ════ -->
+<div id="tab-german" class="tab-panel">
+  <div style="margin-bottom:8px;"><div class="eyebrow">Language Track 01</div><div class="sec-title">German A1 → A2</div><div class="sec-desc">True beginner reset. Solid foundation first. No rushing. A2 exam target: Q1 2027.</div></div>
+  <div class="principle"><strong>Mindset reset:</strong> You are not dumb at German. You are a beginner at German. Those are completely different things. The confusion at A1 is universal — it is the process, not a sign you are failing. Record 5 German sentences every week, save with date, and play back in 3 months. That is your proof you are moving.</div>
+  <div class="info-card" style="border-color:rgba(200,168,75,.25);background:var(--gold-glow);">
+    <div class="info-title">⚡ Morning Block — Every Day (20 min)</div>
+    <div class="res-row"><span class="res-tag rt-gold">0–5 MIN</span>Duolingo — one lesson, protect the streak above all else</div>
+    <div class="res-row"><span class="res-tag rt-gold">5–15 MIN</span>Anki — clear all due cards first, then add 10 new cards</div>
+    <div class="res-row"><span class="res-tag rt-gold">15–20 MIN</span>One Nicos Weg episode — audio only is fine on shift mornings</div>
+  </div>
+  <div style="margin:22px 0 10px;"><div class="eyebrow">Curriculum — 5 Stages</div></div>
+  <div class="stage open">
+    <div class="stage-head" onclick="toggleStage(this)"><span class="s-num">STAGE 01</span><span class="s-name">True A1 Foundation — Sounds, Words, Survival</span><span class="s-badge b-gold">July</span><span class="s-chev">▼</span></div>
+    <div class="stage-body">
+      <p>Before grammar, before verbs — make German feel familiar, not fluent. One month of sounds and words only.</p>
+      <ul>
+        <li><strong>Pronunciation first:</strong> vowels (a,e,i,o,u), umlauts (ä,ö,ü), ß, ch sounds. Lingoni pronunciation playlist. One week here only.</li>
+        <li><strong>Core vocabulary:</strong> Numbers 1–100, days, months, colors, body parts, common nouns (Arzt, Krankenhaus, Essen, Wasser, Zeit). Full chunks only.</li>
+        <li><strong>First phrases:</strong> Greetings, introductions, telling the time. Memorize complete sentences, not individual words.</li>
+        <li><strong>Nicos Weg:</strong> Episodes 1–12. Each episode twice. Don't move on until 70% understood without subtitles.</li>
+        <li><strong>Anki:</strong> A1 Core 1000 deck, 10 new cards per day. Consistency beats volume at this stage.</li>
+        <li><strong>No grammar tables yet.</strong> No articles, no conjugations. Words and sounds only this month.</li>
+      </ul>
+      <div class="exit-check"><strong>Exit check:</strong> Introduce yourself, say what you do, describe your day in German out loud without notes.</div>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="stage-head" onclick="toggleStage(this)"><span class="s-num">STAGE 02</span><span class="s-name">A1 Grammar Core — Present Tense &amp; Articles</span><span class="s-badge b-gold">August</span><span class="s-chev">▼</span></div>
+    <div class="stage-body">
+      <p>Minimum viable grammar only. Present tense and articles are the entire focus. Nothing else enters this month.</p>
+      <ul>
+        <li><strong>Present tense:</strong> sein, haben, regular -en verbs. All persons (ich, du, er/sie/es, wir, ihr, sie/Sie). Drill until automatic.</li>
+        <li><strong>Articles — der/die/das:</strong> Learn every noun WITH its article from day one. Always "das Krankenhaus" — never just "Krankenhaus."</li>
+        <li><strong>Plural forms:</strong> Article + plural together for every noun. der Arzt / die Ärzte.</li>
+        <li><strong>Basic sentence order:</strong> Subject–Verb–Object. Verb always in position 2.</li>
+        <li><strong>Nicos Weg:</strong> Episodes 13–30. Pause and look up anything unclear.</li>
+        <li><strong>Writing practice:</strong> 5 sentences per day in German about your morning, shift, or food.</li>
+      </ul>
+      <div class="exit-check"><strong>Exit check:</strong> Write 10 correct present-tense sentences with correct der/die/das for each noun, from memory.</div>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="stage-head" onclick="toggleStage(this)"><span class="s-num">STAGE 03</span><span class="s-name">A1 Completion — Questions, Negation &amp; Perfekt</span><span class="s-badge b-blue">September</span><span class="s-chev">▼</span></div>
+    <div class="stage-body">
+      <p>You can make statements. Now learn to ask, deny, and talk about the past. This completes A1.</p>
+      <ul>
+        <li><strong>Questions:</strong> W-questions (Was, Wer, Wo, Wann, Warum, Wie, Woher). Yes/no by inverting verb and subject.</li>
+        <li><strong>Negation:</strong> nicht (negates verbs/adjectives) vs kein (negates nouns). Master the distinction.</li>
+        <li><strong>Perfekt:</strong> haben/sein + past participle. Conversational past tense. ich habe gegessen, ich bin gegangen.</li>
+        <li><strong>Key irregular Perfekt:</strong> essen, gehen, kommen, fahren, schlafen, arbeiten, sehen. Memorize past participles.</li>
+        <li><strong>Nicos Weg:</strong> Episodes 31–50. Record 5 German sentences every Sunday. Save with date.</li>
+        <li><strong>Anki:</strong> Target 400+ active cards by end of this stage.</li>
+      </ul>
+      <div class="exit-check"><strong>Exit check:</strong> Describe yesterday in 5 Perfekt sentences including 2 questions. Record it out loud.</div>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="stage-head" onclick="toggleStage(this)"><span class="s-num">STAGE 04</span><span class="s-name">A2 Entry — Modal Verbs, Cases &amp; Expansion</span><span class="s-badge b-blue">October – November</span><span class="s-chev">▼</span></div>
+    <div class="stage-body">
+      <p>A2 is where German starts feeling real. You can express possibility, obligation, desire. You navigate situations, not just describe them.</p>
+      <ul>
+        <li><strong>Modal verbs:</strong> können, müssen, wollen, dürfen, sollen, möchten — all 6, full conjugation. "Ich muss arbeiten." "Ich möchte Arzt werden."</li>
+        <li><strong>Akkusativ:</strong> den (masc), die (fem), das (neut), die (pl). After direct objects and durch, für, gegen, ohne, um.</li>
+        <li><strong>Dativ:</strong> dem, der, dem, den. After aus, bei, mit, nach, seit, von, zu, gegenüber.</li>
+        <li><strong>Two-way prepositions:</strong> an, auf, in, neben, über, unter, vor, zwischen — Akkusativ for movement, Dativ for location.</li>
+        <li><strong>Nicos Weg:</strong> Episodes 51–80. Lingoni A2 playlist — one video per study session.</li>
+        <li><strong>Easy German:</strong> Start shadowing — listen once, then repeat every sentence out loud for rhythm.</li>
+      </ul>
+      <div class="exit-check"><strong>Exit check:</strong> Describe your job, goals, and last week using modal verbs and at least one dative construction. Record it.</div>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="stage-head" onclick="toggleStage(this)"><span class="s-num">STAGE 05</span><span class="s-name">A2 Exam Prep — Goethe A2</span><span class="s-badge b-green">December – Q1 2027</span><span class="s-chev">▼</span></div>
+    <div class="stage-body">
+      <p>Exam format is its own skill. The content knowledge is there. Now demonstrate it under timed conditions.</p>
+      <ul>
+        <li><strong>Goethe A2 sample papers:</strong> Free at goethe.de. One complete paper every two weeks, fully timed. No shortcuts.</li>
+        <li><strong>Four skills:</strong> Lesen, Hören, Schreiben, Sprechen — tested separately.</li>
+        <li><strong>Schreiben:</strong> Short structured texts (email, form, message). Learn the A2 format from sample papers.</li>
+        <li><strong>Sprechen:</strong> Describe a picture, respond to a prompt. Timer — 1–2 minutes per task.</li>
+        <li><strong>November checkpoint:</strong> Full mock. Above 60% = register for Q1 2027 Goethe A2. Below 60% = identify weakest skill, extend prep.</li>
+        <li><strong>Anki:</strong> 600+ active cards by exam month.</li>
+      </ul>
+      <div class="exit-check"><strong>Exit check:</strong> Score above 60% on a full timed Goethe A2 mock. That is your green light.</div>
+    </div>
+  </div>
+  <hr class="div">
+  <div class="eyebrow" style="margin-bottom:10px;">Resource Stack — Only These, Nothing More</div>
+  <div class="info-card">
+    <div class="res-row"><span class="res-tag rt-gold">DAILY</span>Duolingo — streak anchor, never skip</div>
+    <div class="res-row"><span class="res-tag rt-gold">DAILY</span>Anki — A1 Core 1000 Words deck</div>
+    <div class="res-row"><span class="res-tag rt-gold">DAILY</span>ARD Mediathek — Nicos Weg (free, structured, beginner-perfect)</div>
+    <div class="res-row"><span class="res-tag rt-blue">WEEKLY</span>YouTube — Lingoni German (grammar in English, clear explanations)</div>
+    <div class="res-row"><span class="res-tag rt-blue">WEEKLY</span>YouTube — Easy German (natural German, shadowing from Stage 4)</div>
+    <div class="res-row"><span class="res-tag rt-green">EXAM</span>goethe.de — free A2 sample papers, start December</div>
+  </div>
+</div>
+
+<!-- ════ ENGLISH ════ -->
+<div id="tab-english" class="tab-panel">
+  <div style="margin-bottom:8px;"><div class="eyebrow">Language Track 02</div><div class="sec-title">English — IELTS 7.5+</div><div class="sec-desc">Your English is already strong. This track is pure exam technique and output habit. Target: IELTS 7.5+ in Q1 2027.</div></div>
+  <div class="principle"><strong>Key insight:</strong> Writing Task 2 is your highest-leverage skill and biggest risk. Build the writing habit in July — three months before you open any IELTS book. Listening and Reading will come naturally. Writing and Speaking need deliberate work.</div>
+  <div class="info-card" style="margin-bottom:20px;">
+    <div class="info-title">Target by Skill</div>
+    <div class="res-row"><span class="res-tag rt-blue">LISTENING</span>8.0 — rewards focus and consistent practice</div>
+    <div class="res-row"><span class="res-tag rt-blue">READING</span>8.0 — research background helps; don't neglect timing</div>
+    <div class="res-row"><span class="res-tag rt-red">WRITING</span>7.0 — the bottleneck; coherence and task response drive the score</div>
+    <div class="res-row"><span class="res-tag rt-red">SPEAKING</span>7.0 — fluency and topic development; don't over-rehearse</div>
+  </div>
+  <div class="stage open">
+    <div class="stage-head" onclick="toggleStage(this)"><span class="s-num">PHASE 01</span><span class="s-name">Output Habit — Write Before You Study</span><span class="s-badge b-gold">July – August</span><span class="s-chev">▼</span></div>
+    <div class="stage-body">
+      <p>No Cambridge books yet. Build the writing muscle first — on Ward day evenings when you actually have energy.</p>
+      <ul>
+        <li><strong>Daily journal:</strong> 150–200 words on Days 1 and 2 evenings. Your shift, a case, a reflection. One sitting, no editing.</li>
+        <li><strong>Weekly opinion piece:</strong> 250 words on off days. Position + two arguments + short conclusion. IELTS Task 2 in disguise.</li>
+        <li><strong>Academic reading:</strong> One English medical article per week. 3-sentence summary after. Forces comprehension.</li>
+        <li><strong>Speaking:</strong> 2-minute voice memo in English once per week. Natural, unscripted.</li>
+      </ul>
+      <div class="exit-check"><strong>Exit check:</strong> 4+ journal entries per week for 6 consecutive weeks. Muscle is warm. Move to Phase 2.</div>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="stage-head" onclick="toggleStage(this)"><span class="s-num">PHASE 02</span><span class="s-name">IELTS Structure — Format &amp; Technique</span><span class="s-badge b-blue">September – October</span><span class="s-chev">▼</span></div>
+    <div class="stage-body">
+      <p>Now bring in the exam format. Output habit is running. Apply it to IELTS structure.</p>
+      <ul>
+        <li><strong>Cambridge IELTS 14–18:</strong> One Writing Task 2 per week, timed 40 min. Compare to sample answers. Identify one specific improvement.</li>
+        <li><strong>E2 Language on YouTube:</strong> Band 7+ Task 2 structure — four-paragraph model: introduction, body 1, body 2, conclusion.</li>
+        <li><strong>Reading:</strong> One full IELTS Reading section per week, timed. 20 min per passage max.</li>
+        <li><strong>Listening:</strong> One full IELTS Listening section per week. Review every wrong answer.</li>
+        <li><strong>Speaking Part 2:</strong> E2 Language cue card videos. Record yourself. Time exactly 1–2 minutes.</li>
+        <li><strong>Vocabulary:</strong> Academic Word List (AWL) on Anki — 5 words per day from September.</li>
+      </ul>
+      <div class="exit-check"><strong>Exit check:</strong> Three consecutive Task 2 attempts showing improvement. Name your specific weakness. Move to Phase 3.</div>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="stage-head" onclick="toggleStage(this)"><span class="s-num">PHASE 03</span><span class="s-name">Full Simulation — Test Conditions Only</span><span class="s-badge b-green">November – December</span><span class="s-chev">▼</span></div>
+    <div class="stage-body">
+      <p>Simulate the real test. No shortcuts, no pausing, no looking things up.</p>
+      <ul>
+        <li><strong>Every two weeks:</strong> One complete IELTS practice test under full timed conditions. 2.5 hours. Desk. No phone.</li>
+        <li><strong>After each test:</strong> Lowest-scoring skill gets the following week's dedicated focus.</li>
+        <li><strong>Writing calibration:</strong> Submit one essay to an IELTS writing correction service. Know your actual band from a trained examiner.</li>
+        <li><strong>Speaking mock:</strong> Full Part 1+2+3 recording (11–14 min). Score against official band descriptors.</li>
+        <li><strong>Register:</strong> Book IELTS test Q1 2027 — 6–8 weeks in advance.</li>
+      </ul>
+      <div class="exit-check"><strong>Exit check:</strong> Consistently 7.0+ on practice Reading and Listening. Writing structured. Speaking flows. Register.</div>
+    </div>
+  </div>
+  <hr class="div">
+  <div class="info-card">
+    <div class="res-row"><span class="res-tag rt-gold">BOOKS</span>Cambridge IELTS 14, 15, 16, 17, 18 — authentic tests only</div>
+    <div class="res-row"><span class="res-tag rt-blue">YOUTUBE</span>E2 Language — Band 7+ Writing and Speaking strategies</div>
+    <div class="res-row"><span class="res-tag rt-blue">VOCAB</span>Academic Word List (AWL) on Anki — 5 words/day from September</div>
+    <div class="res-row"><span class="res-tag rt-green">CALIBRATE</span>IELTS writing correction service — one paid submission to know your real band</div>
+  </div>
+</div>
+
+<!-- ════ CT KNOWLEDGE ════ -->
+<div id="tab-knowledge" class="tab-panel">
+  <div style="margin-bottom:8px;"><div class="eyebrow">Clinical Foundation</div><div class="sec-title">Cardiothoracic Knowledge</div><div class="sec-desc">Cardiac + Thoracic + Vascular. Build the foundation so solid that when residency begins, you're already thinking like a surgeon.</div></div>
+  <div class="principle"><strong>Study principle:</strong> Depth over breadth. Every module ends with a one-page summary written from memory — no notes, no book. If you can't write it, you don't know it. The operative note habit compounds faster than any textbook: four points after every observed case, every time.</div>
+  <div class="stage open">
+    <div class="stage-head" onclick="toggleStage(this)"><span class="s-num">MODULE 01</span><span class="s-name">Cardiac Anatomy — Know It Like You Built It</span><span class="s-badge b-gold">July – August · 8 weeks</span><span class="s-chev">▼</span></div>
+    <div class="stage-body">
+      <p>Everything in CT surgery starts here. Weak anatomy means weak pathophysiology means weak surgical reasoning.</p>
+      <ul>
+        <li><strong>Chambers:</strong> RA (crista terminalis, fossa ovalis, pectinate muscles), RV (moderator band, RVOT), LA (4 pulmonary vein openings), LV (papillary muscles, chordae, trabeculae carneae).</li>
+        <li><strong>Valves:</strong> Tricuspid (3 leaflets), Pulmonary (3 semilunar cusps), Mitral (2 leaflets, annulus, subvalvular apparatus), Aortic (3 cusps, sinuses of Valsalva, coronary ostia).</li>
+        <li><strong>Coronary anatomy:</strong> RCA territory (PDA, marginal branches), LAD territory (diagonals, septals), LCx territory (obtuse marginales). Dominance patterns.</li>
+        <li><strong>Great vessels:</strong> Aortic root, ascending aorta, arch branches (brachiocephalic, LCC, subclavian), pulmonary trunk, SVC, IVC, pulmonary veins.</li>
+        <li><strong>Conduction system:</strong> SA node (near SVC junction), AV node (triangle of Koch), Bundle of His, bundle branches, Purkinje fibers. Surgical injury = major complication.</li>
+        <li><strong>Pericardium:</strong> Fibrous and serous layers, oblique sinus, transverse sinus — the sinuses matter intraoperatively.</li>
+      </ul>
+      <div class="exit-check"><strong>Exit check:</strong> Draw the heart from memory — chambers, all four valves, coronary territories, conduction system, great vessels. Full and accurate.</div>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="stage-head" onclick="toggleStage(this)"><span class="s-num">MODULE 02</span><span class="s-name">Cardiac Physiology — Why the Heart Does What It Does</span><span class="s-badge b-gold">August – September · 6 weeks</span><span class="s-chev">▼</span></div>
+    <div class="stage-body">
+      <p>Anatomy is the map. Physiology is why the roads exist. You need both to understand why a specific valve disease produces a specific hemodynamic picture.</p>
+      <ul>
+        <li><strong>Cardiac cycle:</strong> Systole (isovolumetric contraction → ejection), diastole (relaxation → filling). Pressure-volume loops. What changes in HF, AS, MR.</li>
+        <li><strong>Cardiac output:</strong> CO = HR × SV. Preload (Frank-Starling), afterload (wall stress, SVR), contractility. How CPB disrupts all three simultaneously.</li>
+        <li><strong>Coronary physiology:</strong> Left coronary fills in diastole. Autoregulation. O2 supply vs demand — the fundamental equation in ischemic heart disease.</li>
+        <li><strong>Electrophysiology:</strong> Fast (Na+, ventricular) vs slow channels (Ca2+, SA/AV nodes). Automaticity, conduction velocity, refractory periods.</li>
+        <li><strong>Hemodynamics:</strong> SVR, PVR, compliance. Normal values (CVP, PCWP, CO, PAP). Post-op hemodynamic management is a core CT surgery skill.</li>
+        <li><strong>Heart failure:</strong> Compensatory mechanisms (SNS, RAAS, hypertrophy) → when they become maladaptive. LVAD and transplant rationale.</li>
+      </ul>
+      <div class="exit-check"><strong>Exit check:</strong> Explain from memory: (1) why critical AS decompensates with AF, and (2) why the left coronary fills in diastole.</div>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="stage-head" onclick="toggleStage(this)"><span class="s-num">MODULE 03</span><span class="s-name">Cardiothoracic Pathophysiology — What Breaks and Why</span><span class="s-badge b-blue">September – October · 6 weeks</span><span class="s-chev">▼</span></div>
+    <div class="stage-body">
+      <p>For every condition: what breaks, why it breaks, what compensates, when compensation fails, what the surgical fix addresses.</p>
+      <ul>
+        <li><strong>CAD:</strong> Atherosclerosis → ischemia → infarction. CABG rationale vs PCI. Graft choice — why LIMA is gold standard.</li>
+        <li><strong>Valvular disease:</strong> Stenosis vs regurgitation for all four valves. Hemodynamic consequences. Repair vs replace decisions. TAVR vs surgical AVR criteria.</li>
+        <li><strong>Aortic disease:</strong> Aneurysm size thresholds. Dissection — DeBakey I/II/III, Stanford A/B. Type A = surgical emergency. Type B = medical vs endovascular.</li>
+        <li><strong>Heart failure for the surgeon:</strong> Ischemic vs non-ischemic CMP. IABP, ECMO, LVAD indications. Transplant criteria and bridge-to-transplant concept.</li>
+        <li><strong>Congenital basics:</strong> ASD, VSD, PDA, TOF, TGA. Shunt direction, Eisenmenger concept, repair principle for each.</li>
+        <li><strong>Thoracic pathology:</strong> Lung cancer TNM staging, resectability criteria. Pneumothorax management. Empyema stages. Mediastinal masses by compartment.</li>
+      </ul>
+      <div class="exit-check"><strong>Exit check:</strong> Pick any 5 conditions. Explain pathophysiology, hemodynamic consequence, and surgical indication for each — no notes.</div>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="stage-head" onclick="toggleStage(this)"><span class="s-num">MODULE 04</span><span class="s-name">Surgical Pharmacology — Drugs You'll Use Every Day</span><span class="s-badge b-blue">October · 3 weeks</span><span class="s-chev">▼</span></div>
+    <div class="stage-body">
+      <p>Know mechanism, indication, dose range, critical side effects, and reversal for each class.</p>
+      <ul>
+        <li><strong>Anticoagulation:</strong> UFH (CPB use, protamine reversal), LMWH, warfarin (VitK/FFP/4F-PCC), DOACs (idarucizumab, andexanet alfa).</li>
+        <li><strong>Antiarrhythmics:</strong> Amiodarone (Class III, first-line post-op AF), metoprolol (rate control), lidocaine (ventricular), digoxin (rate + HF).</li>
+        <li><strong>Vasopressors/inotropes:</strong> Norepinephrine (↑SVR), epinephrine (↑HR/CO/SVR), dobutamine (↑contractility, ↓SVR), milrinone (PDE3 inodilator), vasopressin (pure vasoconstriction).</li>
+        <li><strong>Diuretics:</strong> Furosemide (post-bypass fluid), spironolactone (chronic HF), acetazolamide (metabolic alkalosis post-bypass).</li>
+        <li><strong>Cardioplegia:</strong> Why you stop the heart. Cold vs warm. Antegrade vs retrograde. Potassium in diastolic arrest. Myocardial protection concept.</li>
+      </ul>
+      <div class="exit-check"><strong>Exit check:</strong> Post-CABG day 1, AF with HR 130, BP 85/50. Walk through pharmacological management step by step from memory.</div>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="stage-head" onclick="toggleStage(this)"><span class="s-num">MODULE 05</span><span class="s-name">Vascular Surgery Fundamentals</span><span class="s-badge b-amber">November – December · 4 weeks</span><span class="s-chev">▼</span></div>
+    <div class="stage-body">
+      <p>The vascular component. Enough to understand principles and clinical decision-making.</p>
+      <ul>
+        <li><strong>Vascular anatomy:</strong> Aorta and named branches, iliac bifurcation, femoral system, carotid and subclavian. Watershed zones.</li>
+        <li><strong>PAD:</strong> Fontaine classification I–IV, ABI interpretation, revascularization decision (endovascular vs open).</li>
+        <li><strong>Carotid disease:</strong> NASCET grading, CEA vs CAS decision, perioperative stroke risk.</li>
+        <li><strong>Aortic surgery:</strong> Open vs EVAR, size thresholds, endoleak classification Types I–V.</li>
+        <li><strong>Venous disease:</strong> DVT — Virchow's triad, anticoagulation. Varicose veins — CEAP classification, thermal ablation concept.</li>
+      </ul>
+      <div class="exit-check"><strong>Exit check:</strong> Calf pain at rest, absent pedal pulses, ABI 0.4, incidental 7.2cm infrarenal aneurysm. Management priorities and rationale?</div>
+    </div>
+  </div>
+  <hr class="div">
+  <div class="info-card">
+    <div class="info-title">⚒️ The Operative Note Habit</div>
+    <p>Every case you observe or assist — any case — write four things: indication, approach, key steps, one complication to watch for. By December you'll have 20–30 real case analyses and surgical intuition no textbook builds alone.</p>
+  </div>
+  <div class="info-card">
+    <div class="info-title">📚 Core Reference Library</div>
+    <div class="res-row"><span class="res-tag rt-gold">ANATOMY</span>Netter's Atlas of Human Anatomy + Acland's Video Atlas (free online)</div>
+    <div class="res-row"><span class="res-tag rt-gold">PHYSIOLOGY</span>Costanzo Medical Physiology — clearest text for clinicians</div>
+    <div class="res-row"><span class="res-tag rt-blue">PATHOLOGY</span>Robbins &amp; Cotran — cardiac and pulmonary chapters</div>
+    <div class="res-row"><span class="res-tag rt-blue">CLINICAL</span>Schwartz's Principles of Surgery — CT chapters from Module 3 onward</div>
+    <div class="res-row"><span class="res-tag rt-blue">PHARMA</span>Katzung Basic &amp; Clinical Pharmacology — cardiovascular section</div>
+    <div class="res-row"><span class="res-tag rt-green">FREE</span>Khan Academy Medicine — cardiac physiology videos, genuinely excellent</div>
+    <div class="res-row"><span class="res-tag rt-green">FREE</span>UpToDate — clinical context and decision-making on any condition</div>
+  </div>
+</div>
+
+<!-- ════ FITNESS ════ -->
+<div id="tab-fitness" class="tab-panel">
+  <div style="margin-bottom:8px;"><div class="eyebrow">Physical Training</div><div class="sec-title">Fitness — 8-Day Cycle</div><div class="sec-desc">Half marathon by end 2026. Lean body composition. Calisthenics strength. Flexibility. And the daily floor habit that never goes away.</div></div>
+  <div class="principle"><strong>Core identity:</strong> You train to support your life, not escape it. Consistency over intensity. Never double up after missed sessions. Miss one → return next session, no guilt, no punishment. The floor habit (20-20-20) is the absolute minimum. The bar does not go lower than that.</div>
+
+  <div class="info-card" style="border-color:rgba(196,98,138,.25);background:rgba(196,98,138,.05);">
+    <div class="info-title" style="color:var(--pink);">⚡ Daily Non-Negotiable Floor — After Maghrib, Every Day, 10 Min</div>
+    <div class="res-row"><span class="res-tag rt-pink">ALWAYS</span>20 Push-ups → 20 Sit-ups → 20 Triceps Dips</div>
+    <div class="res-row"><span class="res-tag rt-pink">WORKOUT DAY</span>Do this BEFORE your main session as activation</div>
+    <div class="res-row"><span class="res-tag rt-pink">REST DAY</span>This IS your session — nothing else needed</div>
+    <div class="res-row"><span class="res-tag rt-pink">IF SICK</span>Halve the reps. Never skip entirely.</div>
+  </div>
+
+  <div style="margin:22px 0 10px;"><div class="eyebrow">8-Day Training Map</div></div>
+  <div class="info-card">
+    <div class="info-title">Workout Assignment Per Day</div>
+    <div class="res-row"><span class="res-tag rt-red">DAY 1</span>🟢 Push + Core — Chest, shoulders, triceps, abs · 35–40 min · 20:00</div>
+    <div class="res-row"><span class="res-tag rt-red">DAY 2</span>🧘 Yoga Full-Body Stretch — Flexibility, joint health, mental reset · 30–35 min · 20:00</div>
+    <div class="res-row"><span class="res-tag rt-blue">DAY 3</span>🧘 Light stretch only — 20 min, gentle. ER shift drained you. Keep it easy.</div>
+    <div class="res-row"><span class="res-tag rt-pink" style="color:var(--purple);background:rgba(139,111,212,.1);">DAY 4</span>❌ No workout — Night shift. Survival mode only.</div>
+    <div class="res-row"><span class="res-tag rt-pink" style="color:var(--purple);background:rgba(139,111,212,.1);">DAY 5</span>❌ No workout — Second consecutive night. Eat, hydrate, rest.</div>
+    <div class="res-row"><span class="res-tag rt-pink" style="color:var(--amber);background:rgba(212,132,58,.1);">DAY 6</span>⚡ Floor only — 10 min after Maghrib. Recovery day, nothing more.</div>
+    <div class="res-row"><span class="res-tag rt-green">DAY 7</span>🏃 Run (Build phase) OR 🟠 Push + Legs — Choose by energy. Morning preferred.</div>
+    <div class="res-row"><span class="res-tag rt-green">DAY 8</span>🔵 Pull + Core — Back, biceps, posture, abs · 35–40 min · 20:00 · Moderate effort only.</div>
+  </div>
+
+  <div style="margin:22px 0 10px;"><div class="eyebrow">Workout Details</div></div>
+  <div class="stage open">
+    <div class="stage-head" onclick="toggleStage(this)"><span class="s-num">PUSH + CORE</span><span class="s-name">🟢 Chest, Shoulders, Triceps, Abs</span><span class="s-badge b-gold">Days 1 &amp; 7 · 35–40 min</span><span class="s-chev">▼</span></div>
+    <div class="stage-body">
+      <p>Do floor activation (20-20-20) first, then main session. Normal effort Day 1. On Day 7 if running instead, skip this and run.</p>
+      <ul>
+        <li><strong>Push-ups:</strong> 3 × max (target 30+). Rest 60s between sets.</li>
+        <li><strong>Pike push-ups:</strong> 3 × 15. Shoulder focus.</li>
+        <li><strong>Triceps dips:</strong> 3 × 20. Use chair or bed edge.</li>
+        <li><strong>Diamond push-ups:</strong> 2 × 12. Close-grip, triceps and inner chest.</li>
+        <li><strong>Plank:</strong> 3 × 45–60 seconds. Maintain neutral spine.</li>
+        <li><strong>Bicycle crunches:</strong> 3 × 20 each side.</li>
+        <li><strong>Leg raises:</strong> 3 × 15. Lower ab focus.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="stage-head" onclick="toggleStage(this)"><span class="s-num">YOGA STRETCH</span><span class="s-name">🧘 Full-Body — Flexibility &amp; Mental Reset</span><span class="s-badge b-blue">Day 2 · 30–35 min</span><span class="s-chev">▼</span></div>
+    <div class="stage-body">
+      <p>This is not a light session — it is a deliberate recovery and flexibility investment. Goes deeper than Day 3 light stretch. Full body, focus on hips, hamstrings, shoulders, and ankles.</p>
+      <ul>
+        <li><strong>Cat-cow:</strong> 10 reps. Warms spine and back.</li>
+        <li><strong>Child's pose:</strong> 60 seconds. Full back and hip release.</li>
+        <li><strong>Downward dog → upward dog flow:</strong> 8 cycles. Full posterior chain.</li>
+        <li><strong>Low lunge + hip flexor stretch:</strong> 45 seconds each side.</li>
+        <li><strong>Seated hamstring stretch:</strong> 60 seconds each side.</li>
+        <li><strong>Pigeon pose:</strong> 60 seconds each side. Deep hip opener.</li>
+        <li><strong>Shoulder cross-body stretch + thread the needle:</strong> 45 seconds each.</li>
+        <li><strong>Supine spinal twist:</strong> 60 seconds each side. Close with 2 minutes of savasana.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="stage-head" onclick="toggleStage(this)"><span class="s-num">PULL + CORE</span><span class="s-name">🔵 Back, Biceps, Posture, Abs</span><span class="s-badge b-blue">Day 8 · 35–40 min · Moderate only</span><span class="s-chev">▼</span></div>
+    <div class="stage-body">
+      <p>Do floor activation (20-20-20) first. Day 8 is moderate effort — this is not max output. Controlled movement throughout.</p>
+      <ul>
+        <li><strong>Resistance band rows:</strong> 3 × 15. Back and rear delts.</li>
+        <li><strong>Resistance band bicep curls:</strong> 3 × 15 each arm.</li>
+        <li><strong>Superman hold:</strong> 3 × 12. Lower back and erector spinae.</li>
+        <li><strong>Resistance band pull-aparts:</strong> 3 × 20. Posture and rear delts.</li>
+        <li><strong>Plank row (band):</strong> 3 × 10 each side.</li>
+        <li><strong>Dead bug:</strong> 3 × 10 each side. Core stability.</li>
+        <li><strong>Hollow body hold:</strong> 3 × 30 seconds.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="stage-head" onclick="toggleStage(this)"><span class="s-num">RUN</span><span class="s-name">🏃 Running Progression — Half Marathon 2026</span><span class="s-badge b-green">Day 7 when energy allows</span><span class="s-chev">▼</span></div>
+    <div class="stage-body">
+      <p>Goal: 21 km at 6:00 min/km by end 2026. Mandatory ankle warm-up before every run — ankle circles + calf raises. Log every run: date, distance, time, pace, RPE.</p>
+      <table class="run-table">
+        <tr><th>Phase</th><th>Period</th><th>Distance</th><th>Target Pace</th><th>Focus</th></tr>
+        <tr><td>Base</td><td>Feb–Apr 2026</td><td>5 km</td><td>8:30–9:00 /km</td><td>Build the habit. Don't chase pace.</td></tr>
+        <tr><td>Build</td><td>May–Jul 2026</td><td>8 km</td><td>7:30–8:00 /km</td><td>Add distance + 1 interval run per cycle</td></tr>
+        <tr><td>Develop</td><td>Aug–Oct 2026</td><td>10–15 km</td><td>6:30–7:00 /km</td><td>Long runs + pace work</td></tr>
+        <tr><td>Peak</td><td>Nov–Dec 2026</td><td>15–21 km</td><td>6:00–6:30 /km</td><td>Half marathon simulation runs</td></tr>
+      </table>
+      <p style="margin-top:12px;">If Day 7 energy is low after the double night: easy 30 min conversational-pace jog or skip cardio entirely. Never run hard on empty recovery tanks.</p>
+    </div>
+  </div>
+
+  <hr class="div">
+  <div class="info-card">
+    <div class="info-title">🔒 Master Rules</div>
+    <p>Only workouts from the plan above — no random YouTube workout challenges. Modify intensity, never structure. If injured: switch all sessions to yoga only until cleared. Days 4–5: zero exercise, non-negotiable. Never double up to compensate for missed sessions — return at next session, no guilt.</p>
+  </div>
+  <div class="info-card">
+    <div class="info-title">📈 Monthly Progression — At Least One Must Improve</div>
+    <div class="res-row"><span class="res-tag rt-pink">TRACK</span>Calisthenics reps or sets increasing</div>
+    <div class="res-row"><span class="res-tag rt-pink">TRACK</span>Plank hold time increasing</div>
+    <div class="res-row"><span class="res-tag rt-pink">TRACK</span>Running distance or pace improving</div>
+    <div class="res-row"><span class="res-tag rt-pink">TRACK</span>Daily floor habit streak unbroken</div>
+    <div class="res-row"><span class="res-tag rt-red">RULE</span>If nothing improves for 4 weeks: adjust the load. Not the excuses.</div>
+  </div>
+</div>
+
+<!-- ════ WEEKLY LOG ════ -->
+<div id="tab-checklist" class="tab-panel">
+  <div class="week-header">
+    <div><div class="week-label">Current Week</div><div class="week-range" id="weekRange">--</div></div>
+    <button class="reset-btn" onclick="resetWeek()">↺ Reset Week</button>
+  </div>
+  <div class="prings">
+    <div class="ring-wrap"><svg class="ring-svg" width="56" height="56" viewBox="0 0 56 56"><circle class="ring-track" cx="28" cy="28" r="23"/><circle class="ring-fill" id="r-de" cx="28" cy="28" r="23" stroke="#c8a84b" stroke-dasharray="144.5" stroke-dashoffset="144.5"/><text class="ring-num" id="rt-de" x="28" y="28" fill="#c8a84b">0%</text></svg><div class="ring-label">GERMAN</div></div>
+    <div class="ring-wrap"><svg class="ring-svg" width="56" height="56" viewBox="0 0 56 56"><circle class="ring-track" cx="28" cy="28" r="23"/><circle class="ring-fill" id="r-en" cx="28" cy="28" r="23" stroke="#4a80c4" stroke-dasharray="144.5" stroke-dashoffset="144.5"/><text class="ring-num" id="rt-en" x="28" y="28" fill="#4a80c4">0%</text></svg><div class="ring-label">ENGLISH</div></div>
+    <div class="ring-wrap"><svg class="ring-svg" width="56" height="56" viewBox="0 0 56 56"><circle class="ring-track" cx="28" cy="28" r="23"/><circle class="ring-fill" id="r-ct" cx="28" cy="28" r="23" stroke="#3a9e6f" stroke-dasharray="144.5" stroke-dashoffset="144.5"/><text class="ring-num" id="rt-ct" x="28" y="28" fill="#3a9e6f">0%</text></svg><div class="ring-label">CT KNOWLEDGE</div></div>
+    <div class="ring-wrap"><svg class="ring-svg" width="56" height="56" viewBox="0 0 56 56"><circle class="ring-track" cx="28" cy="28" r="23"/><circle class="ring-fill" id="r-fx" cx="28" cy="28" r="23" stroke="#c4628a" stroke-dasharray="144.5" stroke-dashoffset="144.5"/><text class="ring-num" id="rt-fx" x="28" y="28" fill="#c4628a">0%</text></svg><div class="ring-label">FITNESS</div></div>
+    <div class="ring-wrap"><svg class="ring-svg" width="56" height="56" viewBox="0 0 56 56"><circle class="ring-track" cx="28" cy="28" r="23"/><circle class="ring-fill" id="r-pr" cx="28" cy="28" r="23" stroke="#d4843a" stroke-dasharray="144.5" stroke-dashoffset="144.5"/><text class="ring-num" id="rt-pr" x="28" y="28" fill="#d4843a">0%</text></svg><div class="ring-label">PROJECTS</div></div>
+    <div class="ring-wrap"><svg class="ring-svg" width="56" height="56" viewBox="0 0 56 56"><circle class="ring-track" cx="28" cy="28" r="23"/><circle class="ring-fill" id="r-tot" cx="28" cy="28" r="23" stroke="#e4e2db" stroke-dasharray="144.5" stroke-dashoffset="144.5"/><text class="ring-num" id="rt-tot" x="28" y="28" fill="#e4e2db">0%</text></svg><div class="ring-label">TOTAL</div></div>
+  </div>
+  <div class="principle"><strong>The rule:</strong> 70% completion = a good week. You have two consecutive night shifts and a double-night recovery in your cycle. Perfection is not the target. Consistency is. Sunday night: fill this in honestly, reflect, reset.</div>
+
+  <div class="cl-group">
+    <div class="cl-hdr"><div class="cl-dot" style="background:var(--gold)"></div>German<span class="cl-cnt" id="cnt-de">0 / 6</span></div>
+    <div class="cl-item" data-id="de1" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-chk">✓</span></div><div class="cl-txt">Duolingo streak — all 7 days this week without breaking</div><span class="cl-freq">Daily</span></div>
+    <div class="cl-item" data-id="de2" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-chk">✓</span></div><div class="cl-txt">Anki reviews done — no overdue pile at week end</div><span class="cl-freq">Daily</span></div>
+    <div class="cl-item" data-id="de3" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-chk">✓</span></div><div class="cl-txt">Nicos Weg — at least 3 episodes watched this week</div><span class="cl-freq">3×/week</span></div>
+    <div class="cl-item" data-id="de4" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-chk">✓</span></div><div class="cl-txt">Grammar session — Lingoni video + one handwritten note</div><span class="cl-freq">2×/week</span></div>
+    <div class="cl-item" data-id="de5" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-chk">✓</span></div><div class="cl-txt">Weekly writing — 5 German sentences written and saved</div><span class="cl-freq">Weekly</span></div>
+    <div class="cl-item" data-id="de6" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-chk">✓</span></div><div class="cl-txt">Weekly speaking — voice memo recorded and saved with date</div><span class="cl-freq">Weekly</span></div>
+  </div>
+
+  <div class="cl-group">
+    <div class="cl-hdr"><div class="cl-dot" style="background:var(--blue)"></div>English / IELTS<span class="cl-cnt" id="cnt-en">0 / 4</span></div>
+    <div class="cl-item" data-id="en1" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-chk">✓</span></div><div class="cl-txt">Journal entries — at least 4 this week (150–200 words each)</div><span class="cl-freq">4×/week</span></div>
+    <div class="cl-item" data-id="en2" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-chk">✓</span></div><div class="cl-txt">Academic article read + 3-sentence summary written</div><span class="cl-freq">Weekly</span></div>
+    <div class="cl-item" data-id="en3" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-chk">✓</span></div><div class="cl-txt">IELTS Reading section — timed (Cambridge IELTS books)</div><span class="cl-freq">Weekly</span></div>
+    <div class="cl-item" data-id="en4" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-chk">✓</span></div><div class="cl-txt">IELTS Writing Task 2 — timed 40 min (from September onward)</div><span class="cl-freq">Weekly</span></div>
+  </div>
+
+  <div class="cl-group">
+    <div class="cl-hdr"><div class="cl-dot" style="background:var(--green)"></div>CT Knowledge<span class="cl-cnt" id="cnt-ct">0 / 3</span></div>
+    <div class="cl-item" data-id="ct1" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-chk">✓</span></div><div class="cl-txt">Knowledge deep session — 3 sessions this week (module: ______)</div><span class="cl-freq">3×/week</span></div>
+    <div class="cl-item" data-id="ct2" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-chk">✓</span></div><div class="cl-txt">One-page summary written from memory after a session</div><span class="cl-freq">Weekly</span></div>
+    <div class="cl-item" data-id="ct3" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-chk">✓</span></div><div class="cl-txt">Operative note written from a case observed this week</div><span class="cl-freq">When possible</span></div>
+  </div>
+
+  <div class="cl-group">
+    <div class="cl-hdr"><div class="cl-dot" style="background:var(--pink)"></div>Fitness<span class="cl-cnt" id="cnt-fx">0 / 5</span></div>
+    <div class="cl-item" data-id="fx1" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-chk">✓</span></div><div class="cl-txt">Daily floor habit — 20-20-20 done every single day this week</div><span class="cl-freq">Daily</span></div>
+    <div class="cl-item" data-id="fx2" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-chk">✓</span></div><div class="cl-txt">Day 1 workout — Push + Core completed</div><span class="cl-freq">Day 1</span></div>
+    <div class="cl-item" data-id="fx3" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-chk">✓</span></div><div class="cl-txt">Day 2 workout — Yoga Full-Body Stretch completed</div><span class="cl-freq">Day 2</span></div>
+    <div class="cl-item" data-id="fx4" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-chk">✓</span></div><div class="cl-txt">Day 7 workout — Run OR Push + Legs completed (circle which)</div><span class="cl-freq">Day 7</span></div>
+    <div class="cl-item" data-id="fx5" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-chk">✓</span></div><div class="cl-txt">Day 8 workout — Pull + Core completed at moderate effort</div><span class="cl-freq">Day 8</span></div>
+  </div>
+
+  <div class="cl-group">
+    <div class="cl-hdr"><div class="cl-dot" style="background:var(--amber)"></div>Projects<span class="cl-cnt" id="cnt-pr">0 / 2</span></div>
+    <div class="cl-item" data-id="pr1" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-chk">✓</span></div><div class="cl-txt">Medical notes product — at least one session this week (system: ______)</div><span class="cl-freq">Off days</span></div>
+    <div class="cl-item" data-id="pr2" onclick="toggleCL(this)"><div class="cl-box"><span class="cl-chk">✓</span></div><div class="cl-txt">Fourth paper — any progress made (even 1 paragraph written)</div><span class="cl-freq">Off days</span></div>
+  </div>
+
+  <div class="ref-box">
+    <div class="ref-title">📓 Sunday Reflection — Write in Your Journal</div>
+    <div class="ref-q"><span class="q-n">01</span>What did I actually do this week that I'm proud of? Be specific, not vague.</div>
+    <div class="ref-q"><span class="q-n">02</span>What did I skip — and what was the honest reason, not the excuse?</div>
+    <div class="ref-q"><span class="q-n">03</span>What is the one habit I will protect next week, no matter what happens?</div>
+    <div class="ref-q"><span class="q-n">04</span>German: How many active Anki cards do I have now? Write the number down.</div>
+    <div class="ref-q"><span class="q-n">05</span>Fitness: Did the floor habit survive every single day? If not, what broke it?</div>
+    <div class="ref-q"><span class="q-n">06</span>Am I moving toward the surgeon I want to be, or am I staying comfortable? Answer honestly.</div>
+  </div>
+
+  <hr class="div">
+  <div class="eyebrow" style="margin-bottom:14px;">Monthly Milestones</div>
+  <div class="info-card">
+    <div class="ms-row"><div class="ms-month">END JULY</div><div class="ms-items"><div class="ms-item">Duolingo streak unbroken. Anki 250+ active cards. Nicos Weg Ep 1–12 done.</div><div class="ms-item">Journal habit running 4 days/week. Floor habit unbroken.</div><div class="ms-item">Running: 8km comfortable at 7:30–8:00 min/km (Build phase).</div></div></div>
+    <div class="ms-row"><div class="ms-month">END AUG</div><div class="ms-items"><div class="ms-item">German Stage 01 exit check passed. Present tense + articles solid. 400+ Anki cards.</div><div class="ms-item">Module 01 (Cardiac Anatomy) — heart drawing from memory passed.</div><div class="ms-item">Calisthenics: push-up sets visibly improving from July baseline.</div></div></div>
+    <div class="ms-row"><div class="ms-month">END SEPT</div><div class="ms-items"><div class="ms-item">German Stage 02 exit check passed. Perfekt tense introduced and running.</div><div class="ms-item">Module 02 (Cardiac Physiology) complete. IELTS Writing Task 2 running weekly.</div><div class="ms-item">Running: 10km comfortable. Pace improving toward Develop phase.</div></div></div>
+    <div class="ms-row"><div class="ms-month">END OCT</div><div class="ms-items"><div class="ms-item">German Stage 03 (A1 completion) exit check passed.</div><div class="ms-item">Module 03 (Pathophysiology) complete. IELTS Reading + Listening timed practice running.</div><div class="ms-item">Running: 12–15km runs attempted at 6:30–7:00 min/km.</div></div></div>
+    <div class="ms-row"><div class="ms-month">END NOV</div><div class="ms-items"><div class="ms-item">German Stage 04 (A2 entry) running. Modal verbs and cases introduced.</div><div class="ms-item">Fourth paper submitted. ACLS + ATLS booked for December.</div><div class="ms-item">Running: 15km+ at 6:00–6:30 min/km. Half marathon simulation planned.</div></div></div>
+    <div class="ms-row"><div class="ms-month" style="color:var(--gold)">END DEC</div><div class="ms-items"><div class="ms-item">ACLS + ATLS certified. Goethe A2 mock scored. Go/no-go decided.</div><div class="ms-item">CV sent to at least 3 hospitals. Ready to fight whatever comes next.</div><div class="ms-item">Half marathon simulation run completed. Floor habit: 0 days missed all year.</div></div></div>
+  </div>
+</div>
+
+</div><!-- end .content -->
+
+<script>
+// ── CLOCK ──
+function tick(){
+  const n=new Date();
+  document.getElementById('clock').textContent=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
+  const D=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  document.getElementById('clockdate').textContent=D[n.getDay()]+', '+n.getDate()+' '+M[n.getMonth()]+' '+n.getFullYear();
+}
+tick(); setInterval(tick,15000);
+
+// ── TABS ──
+function switchTab(id,btn){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ── STAGES ──
+function toggleStage(h){h.parentElement.classList.toggle('open');}
+
+// ── DAY DATA ──
+const TC={de:['t-de','DE'],en:['t-en','EN'],ct:['t-ct','CT'],ex:['t-ex','EX'],fl:['t-fl','FLOOR']};
+
+const DAYS={
+  1:{sc:'sel-ward',dot:'var(--red)',title:'Day 1 — Ward Shift',shift:'08:00 – 15:00',
+    el:'LIGHT ENERGY',ec:'rgba(192,57,43,.1)',et:'var(--red)',
+    en:'Home by 3pm with decent energy. Best study window in the shift days.',
+    blocks:[
+      {time:'Before shift',dur:'20 min',tasks:[{t:'German morning block',n:'Duolingo + Anki + 1 Nicos Weg episode. The daily anchor.',tag:'de'}]},
+      {time:'08:00–15:00',dur:'Ward',tasks:[{t:'Ward round — patients, notes, discharge summaries',n:'Note any procedure for your operative log tonight.',tag:null}]},
+      {time:'15:30–16:30',dur:'60 min',tasks:[
+        {t:'CT Knowledge — current module, deep session',n:'Read → close book → write from memory.',tag:'ct'},
+        {t:'German extended: Lingoni video + 5-sentence writing',n:'One handwritten grammar note. 5 sentences about today in German.',tag:'de'}
+      ]},
+      {time:'Evening',dur:'20 min',tasks:[
+        {t:'English journal — 150–200 words',n:'Shift, case, or reflection. One sitting, no editing.',tag:'en'}
+      ]},
+      {time:'After Maghrib',dur:'10 + 40 min',tasks:[
+        {t:'Floor activation: 20 push-ups → 20 sit-ups → 20 triceps dips',n:'Do this first, before the main workout.',tag:'fl',ex:true},
+        {t:'🟢 Push + Core — Chest, shoulders, triceps, abs',n:'Full session. Push-ups 3×max, pike push-ups, dips, planks, bicycle crunches, leg raises.',tag:'ex',ex:true}
+      ]}
+    ]},
+  2:{sc:'sel-ward',dot:'var(--red)',title:'Day 2 — Ward Shift',shift:'08:00 – 15:00',
+    el:'LIGHT ENERGY',ec:'rgba(192,57,43,.1)',et:'var(--red)',
+    en:'Second light day. Slightly more accumulated fatigue — lighter evening session than Day 1.',
+    blocks:[
+      {time:'Before shift',dur:'20 min',tasks:[{t:'German morning block',n:'Duolingo + Anki. Non-negotiable.',tag:'de'}]},
+      {time:'08:00–15:00',dur:'Ward',tasks:[{t:'Ward shift',n:'Write your operative note after any procedure observed.',tag:null}]},
+      {time:'15:30–16:15',dur:'45 min',tasks:[
+        {t:'IELTS Reading section — timed, 1 passage (20 min)',n:'From Cambridge IELTS 14–18. Note your score.',tag:'en'},
+        {t:'Medical notes product session — one system, focused',n:'Even 45 min of good output beats 3 hours distracted.',tag:null}
+      ]},
+      {time:'Evening',dur:'15 min',tasks:[
+        {t:'English journal — 150 words',n:'Keep it short tonight. Consistency over length.',tag:'en'}
+      ]},
+      {time:'After Maghrib',dur:'10 + 35 min',tasks:[
+        {t:'Floor activation: 20 push-ups → 20 sit-ups → 20 triceps dips',n:'Before the yoga session.',tag:'fl',ex:true},
+        {t:'🧘 Yoga Full-Body Stretch — flexibility and mental reset',n:'Cat-cow, child\'s pose, downward dog flows, hip flexor, pigeon pose, shoulder stretches, spinal twist. Full 30 min.',tag:'ex',ex:true}
+      ]}
+    ]},
+  3:{sc:'sel-morning',dot:'var(--blue)',title:'Day 3 — ER Morning Shift',shift:'08:00 – 17:00',
+    el:'MEDIUM → TIRED',ec:'rgba(74,128,196,.1)',et:'var(--blue)',
+    en:'Full 9-hour ER shift. Home around 17:30 tired. Evening is protected rest. Tomorrow starts the first night shift.',
+    blocks:[
+      {time:'Before shift',dur:'20 min',tasks:[{t:'German morning block',n:'Duolingo + Anki. Even on ER days. Especially on ER days.',tag:'de'}]},
+      {time:'08:00–17:00',dur:'ER Shift',tasks:[{t:'ER morning shift — full focus',n:'Observe everything. Note any interesting case.',tag:null}]},
+      {time:'After shift',dur:'REST',rest:true,rm:'🛌 Rest. Intentional and non-negotiable.',rs:'You just worked 9 hours in the ER. Two consecutive night shifts start tomorrow. Protect your energy now.'},
+      {time:'After Maghrib',dur:'10 min',tasks:[
+        {t:'🧘 Light stretch only — 20 min gentle, no floor activation needed',n:'Cat-cow, child\'s pose, seated forward fold. Nothing demanding. Your body needs gentleness tonight.',tag:'ex',ex:true}
+      ]}
+    ]},
+  4:{sc:'sel-night',dot:'var(--purple)',title:'Day 4 — Into First Night Shift',shift:'Free morning → 17:00 to 08:00',
+    el:'PREPARE → DRAIN',ec:'rgba(139,111,212,.1)',et:'var(--purple)',
+    en:'Free morning before your night shift. Use it well, then rest and prepare before going in at 5pm.',
+    blocks:[
+      {time:'Morning (free)',dur:'Until ~13:00',tasks:[
+        {t:'German morning block — extended today',n:'Duolingo + Anki + Nicos Weg 2 episodes. Free morning = longer German block.',tag:'de'},
+        {t:'CT Knowledge session — 45 min',n:'Fresh mind in the morning. Current module, go deep.',tag:'ct'}
+      ]},
+      {time:'13:00–16:30',dur:'Pre-shift rest',rest:true,rm:'🛌 Sleep or rest before the night shift.',rs:'Going into a 15-hour night shift already tired is a bad trade. Protect this window.'},
+      {time:'After Maghrib',dur:'—',tasks:[{t:'❌ No workout tonight — survival mode. Floor habit deferred to tomorrow.',n:'You are going into a night shift. Zero exercise tonight.',tag:null}]},
+      {time:'17:00–08:00',dur:'Night Shift',tasks:[{t:'Night shift — ER until 8am Day 5',n:'If genuinely quiet: light Anki review only. Patient care is the priority.',tag:null}]}
+    ]},
+  5:{sc:'sel-night',dot:'var(--purple)',title:'Day 5 — Post-Night + Into Second Night',shift:'08:00 free → 17:00 to 08:00',
+    el:'DRAINED → NIGHT AGAIN',ec:'rgba(139,111,212,.1)',et:'var(--purple)',
+    en:'You finish your first night at 8am. You start your second at 5pm. Sleep all morning. This is your hardest day.',
+    blocks:[
+      {time:'08:00 onward',dur:'POST-NIGHT REST',rest:true,rm:'🛌 Sleep immediately. Not optional.',rs:'First night shift just ended. Second one starts at 5pm. Sleep now is the only correct decision.'},
+      {time:'When you wake',dur:'10 min only',tasks:[{t:'German streak — Duolingo only, one lesson, nothing more',n:'Streak survives. Close the app after. That is your entire obligation today.',tag:'de'}]},
+      {time:'14:00–16:30',dur:'Pre-shift',tasks:[{t:'Eat properly. Drink water. Prepare for the second night.',n:'No study, no exercise. Take care of yourself.',tag:null}]},
+      {time:'After Maghrib',dur:'—',tasks:[{t:'❌ No workout — eat, hydrate, rest before your second night shift.',n:'The floor habit picks back up on Day 6.',tag:null}]},
+      {time:'17:00–08:00',dur:'Night Shift',tasks:[{t:'Second consecutive night shift — ER until 8am Day 6',n:'Quiet periods: light Anki only. Patient care first.',tag:null}]}
+    ]},
+  6:{sc:'sel-recovery',dot:'var(--amber)',title:'Day 6 — Post-Double-Night Recovery',shift:'Free after 08:00',
+    el:'MOST DRAINED POINT',ec:'rgba(212,132,58,.08)',et:'var(--amber)',
+    en:'Two consecutive night shifts just ended. Your most depleted point in the entire cycle. Full rest until your body recovers.',
+    blocks:[
+      {time:'08:00 onward',dur:'FULL REST',rest:true,rm:'🛌 Sleep as long as your body needs. No alarm. No guilt.',rs:'This is system maintenance. You cannot build a CT surgery career on a broken body. Rest IS the work today.'},
+      {time:'When you wake',dur:'10 min',tasks:[{t:'German streak — Duolingo only',n:'One lesson. Streak protected. Your entire language obligation today.',tag:'de'}]},
+      {time:'After Maghrib',dur:'10 min',tasks:[
+        {t:'⚡ Floor only: 20 push-ups → 20 sit-ups → 20 triceps dips',n:'10 minutes. That\'s the floor. That\'s the session. The bar never goes lower than this.',tag:'fl',ex:true}
+      ]},
+      {time:'Late afternoon',dur:'Optional',tasks:[{t:'Optional: short English journal if you feel okay',n:'Any length, any topic. Only if you genuinely feel human. No pressure.',tag:'en'}]}
+    ]},
+  7:{sc:'sel-off',dot:'var(--green)',title:'Day 7 — First Full Off Day',shift:'Full day free',
+    el:'RECOVERING → GOOD',ec:'rgba(58,158,111,.08)',et:'var(--green)',
+    en:'Sleep has restored you. Morning may feel slow still — ease in. By afternoon you have real energy.',
+    blocks:[
+      {time:'Morning',dur:'45 min',tasks:[{t:'German full morning block',n:'Duolingo + Anki + Lingoni grammar video + 5-sentence writing practice.',tag:'de'}]},
+      {time:'Mid-morning',dur:'60–75 min',tasks:[{t:'CT Knowledge — current module, deep session',n:'Read the topic. Close the book. Write your one-page summary from memory.',tag:'ct'}]},
+      {time:'Afternoon',dur:'60–90 min',tasks:[{t:'Fourth paper OR medical notes product — whichever is more urgent',n:'Alternate each cycle.',tag:null}]},
+      {time:'After Maghrib',dur:'10 + 45 min',tasks:[
+        {t:'Floor activation: 20 push-ups → 20 sit-ups → 20 triceps dips',n:'Always first.',tag:'fl',ex:true},
+        {t:'🏃 Run (Build phase: 8km at 7:30–8:00 /km) OR 🟠 Push + Legs',n:'Choose by energy. If legs are heavy from the cycle: run. If you feel strong: Push + Legs. Never force a hard session on a bad tank.',tag:'ex',ex:true}
+      ]},
+      {time:'Evening',dur:'20 min',tasks:[
+        {t:'IELTS Listening section — timed, one full section',n:'Review wrong answers after.',tag:'en'}
+      ]}
+    ]},
+  8:{sc:'sel-off',dot:'var(--green)',title:'Day 8 — Peak Day + Weekly Review',shift:'Full day free',
+    el:'PEAK OUTPUT DAY',ec:'rgba(58,158,111,.12)',et:'var(--green)',
+    en:'Your one truly fresh day in the entire 8-day cycle. Maximum output. This day carries the week.',
+    blocks:[
+      {time:'Morning',dur:'60 min',tasks:[{t:'German full extended block',n:'Duolingo + Anki + Lingoni grammar + writing + speaking (record 5 sentences, save with date).',tag:'de'}]},
+      {time:'Mid-morning',dur:'90 min',tasks:[{t:'CT Knowledge — longest session of the cycle',n:'Go slow and deep. Test yourself on exit check questions for the current module.',tag:'ct'}]},
+      {time:'Afternoon',dur:'90 min',tasks:[
+        {t:'Medical notes + fourth paper — both if momentum holds',n:'45 min each. Or go deep on one.',tag:null},
+        {t:'IELTS Writing Task 2 — timed 40 min (from September)',n:'Pre-September: extended English journal or opinion piece instead.',tag:'en'}
+      ]},
+      {time:'After Maghrib',dur:'10 + 40 min',tasks:[
+        {t:'Floor activation: 20 push-ups → 20 sit-ups → 20 triceps dips',n:'Before the main session.',tag:'fl',ex:true},
+        {t:'🔵 Pull + Core — Back, biceps, posture, abs',n:'Resistance band rows, bicep curls, superman holds, pull-aparts, dead bug, hollow body. Moderate effort — controlled movement throughout.',tag:'ex',ex:true}
+      ]},
+      {time:'Evening',dur:'30 min',tasks:[
+        {t:'Weekly checklist review — open Weekly Log tab and be honest',n:null,tag:null},
+        {t:'Sunday reflection — 6 questions written in your physical journal',n:'Write it. Close it. Sleep.',tag:null}
+      ]}
+    ]}
+};
+
+function selectDay(num,btn){
+  document.querySelectorAll('.day-btn').forEach(b=>{
+    ['sel-ward','sel-morning','sel-night','sel-recovery','sel-off'].forEach(c=>b.classList.remove(c));
+  });
+  btn.classList.add(DAYS[num].sc);
+  localStorage.setItem('zandy_day',num);
+  renderDay(num);
+}
+
+function renderDay(num){
+  const d=DAYS[num];
+  let h=`<div class="today-card">
+    <div class="today-hdr">
+      <div class="today-hdr-dot" style="background:${d.dot}"></div>
+      <div class="today-hdr-title">${d.title}</div>
+      <div class="today-hdr-shift">${d.shift}</div>
+    </div>
+    <div class="energy-bar" style="background:${d.ec};">
+      <span class="e-tag" style="color:${d.et};">${d.el}</span>
+      <span class="e-desc">${d.en}</span>
+    </div>`;
+
+  let inExSection=false;
+  d.blocks.forEach(b=>{
+    // detect exercise section
+    const hasEx=b.tasks&&b.tasks.some(t=>t.ex);
+    const hasFl=b.tasks&&b.tasks.some(t=>t.tag==='fl');
+    if((hasEx||hasFl)&&!inExSection){
+      h+=`<div class="card-section-label">— Exercise</div>`;
+      inExSection=true;
+    }
+    if(!hasEx&&!hasFl&&inExSection&&b.tasks){inExSection=false;}
+
+    h+=`<div class="sched-row"><div><div class="s-time-main">${b.time}</div><div class="s-time-dur">${b.dur}</div></div><div class="tasks-col">`;
+    if(b.rest){
+      h+=`<div class="rest-blk"><span class="rest-icon">${b.rm.split(' ')[0]}</span><div class="rest-msg">${b.rm.substring(b.rm.indexOf(' ')+1)}</div><div class="rest-sub">${b.rs}</div></div>`;
+    } else {
+      b.tasks.forEach(t=>{
+        const tg=t.tag&&TC[t.tag]?`<span class="t-tag ${TC[t.tag][0]}">${TC[t.tag][1]}</span>`:'';
+        const nt=t.n?`<div class="task-note">${t.n}</div>`:'';
+        const exCls=t.ex?' ex':'';
+        h+=`<div class="task-item${exCls}"><div class="task-chk"><span class="chk-i">✓</span></div><div class="task-body"><div class="task-text">${t.t}${tg}</div>${nt}</div></div>`;
+      });
+    }
+    h+=`</div></div>`;
+  });
+  h+=`</div>`;
+  document.getElementById('today-panel').innerHTML=h;
+  document.querySelectorAll('.task-item').forEach(el=>{
+    el.addEventListener('click',function(){this.classList.toggle('done');});
+  });
+}
+
+const sd=localStorage.getItem('zandy_day');
+if(sd){const b=document.getElementById('dbtn-'+sd);if(b){b.classList.add(DAYS[parseInt(sd)].sc);renderDay(parseInt(sd));}}
+
+// ── CHECKLIST ──
+function getWK(){
+  const n=new Date(),dy=n.getDay(),diff=dy===0?-6:1-dy,m=new Date(n);
+  m.setDate(n.getDate()+diff);
+  return`zandy_wk_${m.getFullYear()}_${m.getMonth()}_${m.getDate()}`;
+}
+function getWKRange(){
+  const n=new Date(),dy=n.getDay(),diff=dy===0?-6:1-dy,m=new Date(n);
+  m.setDate(n.getDate()+diff);const s=new Date(m);s.setDate(m.getDate()+6);
+  const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return`${m.getDate()} ${M[m.getMonth()]} – ${s.getDate()} ${M[s.getMonth()]} ${s.getFullYear()}`;
+}
+function loadCL(){
+  const k=getWK(),sv=JSON.parse(localStorage.getItem(k)||'{}');
+  document.querySelectorAll('.cl-item').forEach(el=>{if(sv[el.dataset.id])el.classList.add('done');});
+  document.getElementById('weekRange').textContent=getWKRange();
+  updateRings();
+}
+function toggleCL(el){
+  el.classList.toggle('done');
+  const k=getWK(),sv=JSON.parse(localStorage.getItem(k)||'{}');
+  if(el.classList.contains('done'))sv[el.dataset.id]=true;else delete sv[el.dataset.id];
+  localStorage.setItem(k,JSON.stringify(sv));updateRings();
+}
+function resetWeek(){
+  if(!confirm('Reset this week\'s checklist? Cannot be undone.'))return;
+  localStorage.removeItem(getWK());
+  document.querySelectorAll('.cl-item').forEach(el=>el.classList.remove('done'));
+  updateRings();
+}
+const GRP={
+  de:{ids:['de1','de2','de3','de4','de5','de6'],r:'r-de',t:'rt-de',c:'#c8a84b',n:'cnt-de'},
+  en:{ids:['en1','en2','en3','en4'],r:'r-en',t:'rt-en',c:'#4a80c4',n:'cnt-en'},
+  ct:{ids:['ct1','ct2','ct3'],r:'r-ct',t:'rt-ct',c:'#3a9e6f',n:'cnt-ct'},
+  fx:{ids:['fx1','fx2','fx3','fx4','fx5'],r:'r-fx',t:'rt-fx',c:'#c4628a',n:'cnt-fx'},
+  pr:{ids:['pr1','pr2'],r:'r-pr',t:'rt-pr',c:'#d4843a',n:'cnt-pr'}
+};
+function updateRings(){
+  let td=0,ta=0;
+  for(const[,g]of Object.entries(GRP)){
+    const done=g.ids.filter(id=>document.querySelector(`[data-id="${id}"]`)?.classList.contains('done')).length;
+    const all=g.ids.length;td+=done;ta+=all;
+    const pct=all?Math.round(done/all*100):0;
+    setRing(g.r,g.t,pct,g.c);
+    const c=document.getElementById(g.n);if(c)c.textContent=`${done} / ${all}`;
+  }
+  setRing('r-tot','rt-tot',ta?Math.round(td/ta*100):0,'#e4e2db');
+}
+function setRing(rid,tid,pct,color){
+  const c=144.5,off=c-c*pct/100;
+  const r=document.getElementById(rid);const t=document.getElementById(tid);
+  if(r)r.style.strokeDashoffset=off;if(t)t.textContent=pct+'%';
+}
+loadCL();
+</script>
+</body>
+</html>
